@@ -85,7 +85,13 @@
 .space nav button { width: 100%; justify-content: start; margin-bottom: 6px; padding: 14px }
 .space nav [aria-pressed=true] { background: #191917; color: #ffdf52 }
 .space .heading { justify-content: space-between; margin-bottom: 26px }
-.space article { display: grid; grid-template-columns: 112px minmax(0,1fr) auto auto; align-items: center; gap: 12px; padding: 19px }
+.space article { display: grid; grid-template-columns: auto 112px minmax(0,1fr) auto auto; align-items: center; gap: 12px; padding: 19px }
+.space .sort-hint { padding: 12px 19px; border-bottom: 1px solid var(--line) }
+.space article .drag-handle { touch-action: none; cursor: grab; user-select: none; padding-inline: 8px }
+.space article .drag-handle:active { cursor: grabbing }
+.space article[data-dragging=true] { opacity: .55 }
+.space article[data-drop=before] { box-shadow: inset 0 3px var(--accent) }
+.space article[data-drop=after] { box-shadow: inset 0 -3px var(--accent) }
 .space article + article { border-top: 1px solid var(--line) }
 .space article img, .space .media img { width: 104px; height: 70px; object-fit: cover; background: #272a26; border-radius: 11px }
 .space article p { margin-top: 5px; font-size: 13px }
@@ -111,8 +117,8 @@
 }
 @media (max-width: 580px) {
   .space fieldset { grid-template-columns: minmax(0,1fr) }
-  .space article { grid-template-columns: 58px minmax(0,1fr) 36px 36px; gap: 5px; padding: 15px 10px }
-  .space article img { width: 52px; height: 52px }
+  .space article { grid-template-columns: auto 48px minmax(0,1fr) 36px 36px; gap: 5px; padding: 15px 10px }
+  .space article img { width: 48px; height: 52px }
   .space article h2 { font-size: 15px }
   .space article p { font-size: 12px }
   .space .media img { width: 100%; height: 150px; object-fit: contain }

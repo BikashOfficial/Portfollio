@@ -1,6 +1,6 @@
 import ThemeToggle from '../components/ThemeToggle';
-import { useEffect, useState } from 'react';
-import { ArrowUpRight, Layers, LogOut, Pencil, Plus, Trash2, Upload, UserRound, Folders } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, GripVertical, Layers, LogOut, Pencil, Plus, Trash2, Upload, UserRound, Folders } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { loadPortfolio } from '../data/portfolio';
 import { uploadProjectImage } from '../services/projectService';
@@ -23,6 +23,14 @@ function SkillRow({ skill, index }) {
 }
 
 const blank = { title: '', desc: '', tech: [], img: '', demo: '', github: '', accent: '#c8ff00', emoji: '' };
+const blankSkill = { name: '', icon: '' };
+
+function readSkills(form) {
+  const fields = new FormData(form);
+  return fields.getAll('skill').map((name, index) => ({
+    name: name.trim(), icon: fields.get('icon' + index).trim()
+  })).filter(skill => skill.name);
+}
 
 export default function MySpace({ logout }) {
   const [data, setData] = useState(null);
@@ -31,6 +39,9 @@ export default function MySpace({ logout }) {
   const [draft, setDraft] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [addingSection, setAddingSection] = useState(false);
+  const [drag, setDrag] = useState(null);
+  const pointer = useRef(null);
 
   useEffect(() => {
     loadPortfolio().then(setData).catch(() => setError('Could not load the portfolio. Check your API connection.'));
@@ -39,6 +50,7 @@ export default function MySpace({ logout }) {
   function changeTab(name) {
     setTab(name);
     setEditing(null);
+    setAddingSection(false);
     setDraft(name === 'Profile' ? data.profile : {});
     setError('');
   }
@@ -61,11 +73,67 @@ export default function MySpace({ logout }) {
       setEditing(null);
       setDraft(saved.profile);
       toast.success('Portfolio updated');
+      return true;
     } catch (err) {
       setError(err.response?.data?.message || 'Could not save. Check your connection and retry.');
     } finally {
       setBusy(false);
     }
+  }
+
+  function moveProject(from, to) {
+    if (from === to || to < 0 || to >= data.projects.length) return;
+    const projects = [...data.projects];
+    const [project] = projects.splice(from, 1);
+    projects.splice(to, 0, project);
+    save({ projects });
+  }
+
+  function projectAt(x, y) {
+    const row = document.elementFromPoint(x, y)?.closest('[data-project-index]');
+    return row ? Number(row.dataset.projectIndex) : null;
+  }
+
+  function startDrag(event, from) {
+    if (event.button !== 0 || pointer.current) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    pointer.current = event.pointerId;
+    setDrag({ from, to: from });
+  }
+
+  function trackDrag(event) {
+    if (pointer.current !== event.pointerId) return;
+    const { clientX, clientY } = event;
+    if (clientY < 64) window.scrollBy({ top: -22, behavior: 'instant' });
+    if (clientY > window.innerHeight - 64) window.scrollBy({ top: 22, behavior: 'instant' });
+    const to = projectAt(clientX, clientY);
+    setDrag(current => current && { ...current, to });
+  }
+
+  function finishDrag(event, from) {
+    if (pointer.current !== event.pointerId) return;
+    const to = projectAt(event.clientX, event.clientY);
+    cancelDrag();
+    if (to !== null) moveProject(from, to);
+  }
+
+  function cancelDrag() {
+    pointer.current = null;
+    setDrag(null);
+  }
+
+  async function addSection(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const { label, color } = Object.fromEntries(new FormData(form));
+    const name = label.trim();
+    if (!name) return setError('Enter a section name.');
+    if (data.skills.some(group => group.label.toLowerCase() === name.toLowerCase())) {
+      return setError('A section with that name already exists.');
+    }
+    const skills = readSkills(form);
+    if (!skills.length) return setError('Add at least one skill to the new section.');
+    if (await save({ skills: [...data.skills, { label: name, color, skills }] })) setAddingSection(false);
   }
 
   function submit(event) {
@@ -137,11 +205,24 @@ export default function MySpace({ logout }) {
         <div className="heading">
           <h1>{editing === null ? tab : creating ? 'New project' : 'Edit project'}</h1>
           {tab === 'Projects' && editing === null && <button className="primary" disabled={busy} onClick={() => edit(data.projects.length)}><Plus />Add project</button>}
+          {tab === 'Skills' && !addingSection && <button className="primary" disabled={busy} onClick={() => { setError(''); setAddingSection(true); }}><Plus />Add section</button>}
         </div>
         {error && <p role="alert">{error}</p>}
         {tab === 'Projects' && editing === null && <div className="collection">
           {!data.projects.length && <p>Add your first project to the portfolio.</p>}
-          {data.projects.map((project, index) => <article key={project._id || index}>
+          {data.projects.length > 1 && <p className="sort-hint">Drag a handle to reorder. With a keyboard, focus a handle and use the arrow keys.</p>}
+          {data.projects.map((project, index) => <article key={project._id || index}
+            data-project-index={index} data-dragging={drag?.from === index}
+            data-drop={drag?.to === index && drag.from !== index ? (drag.from < index ? 'after' : 'before') : undefined}>
+            <button type="button" className="drag-handle" disabled={busy || data.projects.length < 2}
+              aria-label={'Reorder ' + project.title} onPointerDown={event => startDrag(event, index)}
+              onPointerMove={trackDrag} onPointerUp={event => finishDrag(event, index)}
+              onPointerCancel={cancelDrag} onLostPointerCapture={cancelDrag}
+              onKeyDown={event => {
+                if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+                event.preventDefault();
+                if (!drag) moveProject(index, index + (event.key === 'ArrowUp' ? -1 : 1));
+              }}><GripVertical /></button>
             <img src={project.img} alt="" />
             <div><h2>{project.title}</h2><p>{project.tech.join(' · ')}</p></div>
             <button disabled={busy} aria-label={'Edit ' + project.title} onClick={() => edit(index)}><Pencil /></button>
@@ -181,12 +262,22 @@ export default function MySpace({ logout }) {
             </div>
           </fieldset>
         </form>}
+        {tab === 'Skills' && addingSection && <form onSubmit={addSection}>
+          <fieldset disabled={busy}>
+            <h2 className="wide">New skill section</h2>
+            <label>Section name<input name="label" maxLength={50} required autoFocus /></label>
+            <label>Accent color<input name="color" type="color" defaultValue="#fa502d" /></label>
+            <div className="wide"><SkillRow skill={blankSkill} index={0} /></div>
+            <div className="actions wide">
+              <button type="button" onClick={() => { setAddingSection(false); setError(''); }}>Cancel</button>
+              <button className="primary">Create section</button>
+            </div>
+          </fieldset>
+        </form>}
         {tab === 'Skills' && data.skills.map((group, index) =>
           <form key={group._id || group.label} onSubmit={event => {
             event.preventDefault();
-            const skills = new FormData(event.currentTarget).getAll('skill').map((name, i) => ({
-              name: name.trim(), icon: event.currentTarget.elements['icon' + i].value
-            })).filter(skill => skill.name);
+            const skills = readSkills(event.currentTarget);
             if (!skills.length) return setError('Keep at least one skill per group.');
             save({ skills: data.skills.map((item, i) => i === index ? { ...item, skills } : item) });
           }}>
@@ -195,7 +286,7 @@ export default function MySpace({ logout }) {
                 <h2>{group.label}</h2>
                 <p>Paste a direct image URL or leave it blank for the automatic icon.</p>
               </div>
-              {[...group.skills, { name: '', icon: '' }].map((skill, i) =>
+              {[...group.skills, blankSkill].map((skill, i) =>
                 <SkillRow key={i + skill.name} skill={skill} index={i} />)}
               <div className="actions wide"><p>Clear a name to remove it.</p><button className="primary">Save {group.label}</button></div>
             </fieldset>
