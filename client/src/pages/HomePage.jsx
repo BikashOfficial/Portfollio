@@ -1,5 +1,5 @@
 import { memo, useState, useEffect } from 'react';
-import { defaults, loadPortfolio, PortfolioContext } from '../data/portfolio';
+import { getCachedPortfolio, loadPortfolio, PortfolioContext, portfolioCacheKey } from '../data/portfolio';
 import '../portfolio.css';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
@@ -23,7 +23,7 @@ const PortfolioBody = memo(function PortfolioBody({ heroRef, aboutRef, projectsR
 });
 
 const HomePage = ({ activeSection, mobileMenuOpen, setMobileMenuOpen, ...sectionRefs }) => {
-  const [content, setContent] = useState(defaults);
+  const [content, setContent] = useState(getCachedPortfolio);
   useEffect(() => {
     let active = true;
     loadPortfolio().then(data => {
@@ -32,7 +32,17 @@ const HomePage = ({ activeSection, mobileMenuOpen, setMobileMenuOpen, ...section
         document.title = data.profile.name;
       }
     }).catch(() => {});
-    return () => { active = false; };
+    function syncPublishedPortfolio(event) {
+      if (event.key !== portfolioCacheKey || !event.newValue) return;
+      const saved = getCachedPortfolio();
+      setContent(saved);
+      document.title = saved.profile.name;
+    }
+    window.addEventListener('storage', syncPublishedPortfolio);
+    return () => {
+      active = false;
+      window.removeEventListener('storage', syncPublishedPortfolio);
+    };
   }, []);
   return (
   <PortfolioContext.Provider value={content}>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Download, FileText, Minus, Plus } from 'lucide-react';
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { loadPortfolio } from '../data/portfolio';
+import { getCachedPortfolio, loadPortfolio } from '../data/portfolio';
 import './resume.css';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
@@ -24,7 +24,7 @@ export default function ResumePage() {
     const active = () => !controller.signal.aborted;
 
     async function load() {
-      const { profile: saved } = await loadPortfolio();
+      const { profile: saved } = await loadPortfolio().catch(getCachedPortfolio);
       if (!active()) return;
       setProfile(saved);
       if (!saved.resumePdf) throw new Error('There is no uploaded PDF available.');

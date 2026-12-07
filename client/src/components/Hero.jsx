@@ -34,7 +34,7 @@ export default function Hero({ heroRef }) {
   const resume = usePdf ? '/resume' : profile.resume;
   return <section id="home" ref={heroRef}>
     <div className="wrap opening">
-      <div className="intro">
+      <div className="intro ">
         <div className="available"><i /> Available for hire</div>
         <h1>{first}<br />{rest.join(' ')}<span>.</span></h1>
         <RotatingRole />

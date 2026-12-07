@@ -2,7 +2,7 @@ import ThemeToggle from '../components/ThemeToggle';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, GripVertical, Layers, LogOut, Pencil, Plus, Trash2, Upload, UserRound, Folders } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { loadPortfolio } from '../data/portfolio';
+import { cachePortfolio, loadPortfolio } from '../data/portfolio';
 import { uploadProjectImage } from '../services/projectService';
 import api from '../services/api';
 import SkillIcon, { skillImage } from '../components/SkillIcon';
@@ -69,6 +69,7 @@ export default function MySpace({ logout }) {
     try {
       const response = await api.put('/portfolio', { ...data, ...changes });
       const saved = response.data.portfolio;
+      cachePortfolio(saved);
       setData(saved);
       setEditing(null);
       setDraft(saved.profile);
