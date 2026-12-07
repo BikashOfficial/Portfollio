@@ -1,10 +1,13 @@
 import ThemeToggle from '../components/ThemeToggle';
 import { useState, useEffect } from 'react';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Copy, Eye, EyeOff, LockKeyhole } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { verifyAccessCode } from '../services/authService';
 import api from '../services/api';
 import MySpace from '../pages/MySpace';
 import '../space.css';
+
+const renderUrl = 'https://portfollio-s456.onrender.com';
 
 export default function AccessCodeGate() {
   const [until, setUntil] = useState(0);
@@ -53,11 +56,21 @@ export default function AccessCodeGate() {
     lock();
   }
 
+  async function copyRenderUrl() {
+    try {
+      await navigator.clipboard.writeText(renderUrl);
+      toast.success('Link copied');
+    } catch {
+      toast.error('Could not copy automatically. Select the link to copy it.');
+    }
+  }
+
   return <main className="space">
     {until ? <MySpace logout={logout} /> :
       <div className="gate">
+        <div className="unlock-stack">
         <form className="unlock" onSubmit={unlock}>
-      <ThemeToggle />
+          <ThemeToggle />
           <div className="lockmark"><LockKeyhole size={26} /></div>
           <h1>MySpace<span>.</span></h1>
           <p>Enter your security code to manage your portfolio.</p>
@@ -72,6 +85,11 @@ export default function AccessCodeGate() {
           <button className="primary" disabled={busy}>{busy ? 'Checking...' : 'Unlock MySpace'} <ArrowRight /></button>
           <a href="/"><ArrowLeft /> Back to portfolio</a>
         </form>
+        <div className="unlock-link">
+          <a href={renderUrl} target="_blank" rel="noreferrer">{renderUrl}</a>
+          <button type="button" onClick={copyRenderUrl} aria-label="Copy Render link" title="Copy link"><Copy /></button>
+        </div>
+        </div>
       </div>}
   </main>;
 }

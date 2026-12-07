@@ -54,6 +54,12 @@
 .space .lockmark { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; margin-bottom: 25px }
 .space .lockmark svg { width: 25px; height: 25px }
 .space .unlock h1 + p { margin: 12px 0 28px }
+.space .unlock-stack { width: min(100%, 426px); display: grid; gap: 16px }
+.space .unlock-link { display: flex; align-items: center; justify-content: center; gap: 4px; color: #6e6a61 }
+.space .unlock-link :is(a,button) { color: inherit; padding-inline: 6px; font-size: 13px }
+.space .unlock-link a { min-width: 0; text-decoration: underline; text-underline-offset: 3px }
+.space .unlock-link button { flex: none }
+[data-theme=night] .space .unlock-link :is(a,button) { color: #a9a6a0 }
 .space .unlock .primary { width: 100%; margin: 22px 0 12px; min-height: 50px }
 .space label { display: block; font-size: 14px; font-weight: 500; color: #353329; min-width: 0 }
 .space input, .space textarea {
