@@ -1,0 +1,206 @@
+import ThemeToggle from '../components/ThemeToggle';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Layers, LogOut, Pencil, Plus, Trash2, Upload, UserRound, Folders } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { loadPortfolio } from '../data/portfolio';
+import { uploadProjectImage } from '../services/projectService';
+import api from '../services/api';
+import SkillIcon, { skillImage } from '../components/SkillIcon';
+
+function SkillRow({ skill, index }) {
+  const [name, setName] = useState(skill.name);
+  const [icon, setIcon] = useState(skillImage(skill.icon));
+  return <div className="skill">
+    <SkillIcon name={name} icon={icon} />
+    <div>
+      <input name="skill" aria-label="Skill name" value={name} onChange={e => setName(e.target.value)}
+        placeholder="Add skill" maxLength={50} />
+      <input name={'icon' + index} type="url" pattern="[Hh][Tt][Tt][Pp][Ss]?://.+" maxLength={512}
+        aria-label={'Icon image URL for ' + (name || 'new skill')} value={icon} onChange={e => setIcon(e.target.value)}
+        placeholder="Icon image URL (optional)" />
+    </div>
+  </div>;
+}
+
+const blank = { title: '', desc: '', tech: [], img: '', demo: '', github: '', accent: '#c8ff00', emoji: '' };
+
+export default function MySpace({ logout }) {
+  const [data, setData] = useState(null);
+  const [tab, setTab] = useState('Projects');
+  const [editing, setEditing] = useState(null);
+  const [draft, setDraft] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    loadPortfolio().then(setData).catch(() => setError('Could not load the portfolio. Check your API connection.'));
+  }, []);
+
+  function changeTab(name) {
+    setTab(name);
+    setEditing(null);
+    setDraft(name === 'Profile' ? data.profile : {});
+    setError('');
+  }
+
+  function edit(index) {
+    const project = data.projects[index] || blank;
+    setDraft({ ...project, tech: project.tech.join(', '), demo: project.demo === '#' ? '' : project.demo });
+    setEditing(index);
+    setError('');
+    window.scrollTo(0, 0);
+  }
+
+  async function save(changes) {
+    setBusy(true);
+    setError('');
+    try {
+      const response = await api.put('/portfolio', { ...data, ...changes });
+      const saved = response.data.portfolio;
+      setData(saved);
+      setEditing(null);
+      setDraft(saved.profile);
+      toast.success('Portfolio updated');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not save. Check your connection and retry.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    if (tab === 'Profile') return save({ profile: draft });
+    const tech = draft.tech.split(',').map(item => item.trim()).filter(Boolean);
+    if (!tech.length) return setError('Enter at least one technology.');
+    const projects = [...data.projects];
+    projects[editing] = { ...draft, tech };
+    save({ projects });
+  }
+
+  async function upload(event, key) {
+    const file = event.target.files[0];
+    if (!file) return;
+    event.target.value = '';
+    if (file.size > 5242880) return setError('Choose an image under 5 MB.');
+    setBusy(true);
+    setError('');
+    try {
+      const result = await uploadProjectImage(file, key === 'photo' ? 'profile' : 'projects');
+      setDraft({ ...draft, [key]: result.data.url });
+    } catch {
+      setError('Upload failed. Check Cloudinary or paste an image URL.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function field(key, label, type = 'text', optional = false) {
+    const props = {
+      value: draft[key] || '', required: !optional,
+      onChange: event => setDraft({ ...draft, [key]: event.target.value }),
+      maxLength: ({ name: 80, title: 100, desc: 500, emoji: 32 })[key] || 2000
+    };
+    return <label className={type === 'area' ? 'wide' : ''}>{label}
+      {type === 'area' ? <textarea {...props} rows={key === 'about' ? 6 : 3} /> : <input {...props} type={type} />}
+    </label>;
+  }
+
+  function imageField(key) {
+    return <div className="media wide">
+      {draft[key] && <img src={draft[key]} alt="Preview" />}
+      {field(key, 'Image URL', draft[key] === '/h.jpg' ? 'text' : 'url')}
+      <label className="upload"><Upload /> Upload
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={event => upload(event, key)} />
+      </label>
+    </div>;
+  }
+
+  if (!data) return <div className="gate"><div>{error || 'Loading portfolio…'}
+    {error && <button onClick={() => location.reload()}>Retry</button>}</div></div>;
+
+  const profile = tab === 'Profile';
+  const creating = editing === data.projects.length;
+  return <div className="studio">
+    <header><strong>MySpace<span>.</span></strong>
+      <ThemeToggle />
+      <a href="/" target="_blank" rel="noreferrer">View portfolio <ArrowUpRight /></a>
+      <button disabled={busy} onClick={logout}><LogOut /> Sign out</button>
+    </header>
+    <div className="layout">
+      <aside>
+        <div className="identity"><img src={data.profile.photo} alt="" /><b>{data.profile.name}</b></div>
+        <nav>{[['Projects', Folders], ['Profile', UserRound], ['Skills', Layers]].map(([name, Icon]) =>
+          <button key={name} disabled={busy} aria-pressed={tab === name} onClick={() => changeTab(name)}><Icon />{name}</button>)}</nav>
+      </aside>
+      <section>
+        <div className="heading">
+          <h1>{editing === null ? tab : creating ? 'New project' : 'Edit project'}</h1>
+          {tab === 'Projects' && editing === null && <button className="primary" disabled={busy} onClick={() => edit(data.projects.length)}><Plus />Add project</button>}
+        </div>
+        {error && <p role="alert">{error}</p>}
+        {tab === 'Projects' && editing === null && <div className="collection">
+          {!data.projects.length && <p>Add your first project to the portfolio.</p>}
+          {data.projects.map((project, index) => <article key={project._id || index}>
+            <img src={project.img} alt="" />
+            <div><h2>{project.title}</h2><p>{project.tech.join(' · ')}</p></div>
+            <button disabled={busy} aria-label={'Edit ' + project.title} onClick={() => edit(index)}><Pencil /></button>
+            <button className="danger" disabled={busy} aria-label={'Delete ' + project.title} onClick={() => {
+              if (window.confirm('Delete “' + project.title + '” from the public portfolio?')) {
+                save({ projects: data.projects.filter((_, i) => i !== index) });
+              }
+            }}><Trash2 /></button>
+          </article>)}
+        </div>}
+        {(profile || editing !== null) && <form onSubmit={submit}>
+          <fieldset disabled={busy}>
+            {profile ? <>
+              {imageField('photo')}
+              {field('name', 'Full name')}
+              {field('roles', 'Roles, separated by commas')}
+              {field('intro', 'Introduction', 'area')}
+              {field('about', 'About me', 'area')}
+              {field('email', 'Email', 'email')}
+              {field('phone', 'Phone', 'tel')}
+              {field('github', 'GitHub URL', 'url')}
+              {field('linkedin', 'LinkedIn URL', 'url')}
+              {field('resume', 'Resume URL', 'url')}
+            </> : <>
+              {imageField('img')}
+              {field('title', 'Project name')}
+              {field('tech', 'Technologies, separated by commas')}
+              {field('desc', 'Description', 'area')}
+              {field('demo', 'Live URL (optional)', 'url', true)}
+              {field('github', 'Repository URL (optional)', 'url', true)}
+              {field('accent', 'Accent color', 'color')}
+              {field('emoji', 'Emoji (optional)', 'text', true)}
+            </>}
+            <div className="actions wide">
+              <button type="button" onClick={() => changeTab('Projects')}>Cancel</button>
+              <button className="primary">{busy ? 'Working…' : creating ? 'Publish project' : 'Save changes'}</button>
+            </div>
+          </fieldset>
+        </form>}
+        {tab === 'Skills' && data.skills.map((group, index) =>
+          <form key={group._id || group.label} onSubmit={event => {
+            event.preventDefault();
+            const skills = new FormData(event.currentTarget).getAll('skill').map((name, i) => ({
+              name: name.trim(), icon: event.currentTarget.elements['icon' + i].value
+            })).filter(skill => skill.name);
+            if (!skills.length) return setError('Keep at least one skill per group.');
+            save({ skills: data.skills.map((item, i) => i === index ? { ...item, skills } : item) });
+          }}>
+            <fieldset disabled={busy}>
+              <div className="wide">
+                <h2>{group.label}</h2>
+                <p>Paste a direct image URL or leave it blank for the automatic icon.</p>
+              </div>
+              {[...group.skills, { name: '', icon: '' }].map((skill, i) =>
+                <SkillRow key={i + skill.name} skill={skill} index={i} />)}
+              <div className="actions wide"><p>Clear a name to remove it.</p><button className="primary">Save {group.label}</button></div>
+            </fieldset>
+          </form>)}
+      </section>
+    </div>
+  </div>;
+}

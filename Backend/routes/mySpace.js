@@ -1,16 +1,20 @@
 import express from "express";
-import { verifyAdminKey, uploadImage, updateProjects, updateSkills, getProjects, getSkills } from "../controllers/mySpaceController.js";
+import { uploadImage, updateSkills, getSkills } from "../controllers/mySpaceController.js";
 import upload from "../middleware/upload.js";
+
+import { requireSession } from '../controllers/authController.js';
+import { getProjects, updateProjects, getPortfolio, savePortfolio } from '../controllers/portfolio.js';
 
 const router = express.Router();
 
-// Public routes - Get data
+router.get("/portfolio", getPortfolio);
+router.put("/portfolio", requireSession, savePortfolio);
 router.get("/projects", getProjects);
 router.get("/skills", getSkills);
 
-// Protected routes - Update data (requires admin key)
-router.post("/upload-image", verifyAdminKey, upload.single('image'), uploadImage);
-router.post("/projects/update", verifyAdminKey, updateProjects);
-router.post("/skills/update", verifyAdminKey, updateSkills);
+// Protected routes - Update data
+router.post("/upload-image", requireSession, upload.single('image'), uploadImage);
+router.post("/projects/update", requireSession, updateProjects);
+router.post("/skills/update", requireSession, updateSkills);
 
 export default router;

@@ -1,0 +1,79 @@
+body button.theme-switch {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  color: inherit;
+  cursor: pointer;
+}
+body button.theme-switch svg { display: block; width: 19px; height: 19px }
+.space .theme-switch span { display: none }
+.folio .mast button.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  padding: 0 14px;
+  border-radius: 24px;
+  background: #ffdf52;
+  color: #191917;
+  font-size: 14px;
+  font-weight: 700;
+}
+@media (max-width: 480px) {
+  .folio .mast button.theme-switch { padding: 0 8px; font-size: 12px; gap: 4px }
+  .folio .mast .mast-inner { gap: 4px }
+  .folio .mast .wordmark { font-size: 19px; gap: 3px }
+  .folio .mast .wordmark span { font-size: 24px }
+}
+body button.theme-switch:hover { background: #ffdf52; color: #191917 }
+.space .unlock .theme-switch { position: absolute; top: 24px; right: 24px }
+.folio .mast-inner > .pill { margin-left: auto }
+.folio .mast-inner nav { margin-left: auto }
+html[data-theme=night] { color-scheme: dark; background: #141517 }
+[data-theme=night] .folio {
+  --paper: #151618;
+  --ink: #f8f6ee;
+  --red: #ff795a;
+}
+[data-theme=night] .folio .mast { background: #151618f2; border-color: #ffffff20 }
+[data-theme=night] .folio #home { background-image: radial-gradient(#ffffff13 .8px,transparent 1px) }
+[data-theme=night] .folio :is(.intro p,.bio) { color: #c4c4c1 }
+[data-theme=night] .folio .ink,
+[data-theme=night] .folio .outline:hover { background: #f8f6ee; color: #191917 }
+[data-theme=night] .folio :is(.portrait,.work-title .live) { color: #191917 }
+[data-theme=night] .folio :is(.ticker,#projects) { background: #0b0c0d; color: #f8f6ee }
+[data-theme=night] .folio .tool-row { border-color: #ffffff30 }
+[data-theme=night] .folio :is(#contact,footer) { background: #232426 }
+[data-theme=night] .folio #contact :is(input,textarea,.contact-options a) {
+  background: #151618;
+  border-color: #56575b;
+  color: #faf8ef;
+}
+[data-theme=night] .folio #contact .contact-options a { box-shadow: 2px 3px #090909 }
+[data-theme=night] .folio #contact .contact-options a:hover { color: #ffdf52; border-color: currentColor }
+[data-theme=night] .folio footer .wrap { border-color: #ffffff30 }
+[data-theme=night] .space { --line: #404044; background: #151618; color: #faf8ef }
+[data-theme=night] .space .gate { background: radial-gradient(#ffffff12 1px, transparent 1px) 0 0 / 24px 24px }
+[data-theme=night] .space :is(.unlock,fieldset,.collection) { background: #222326; border-color: #48494d }
+[data-theme=night] .space :is(input,textarea,.skill input[type=url]) { background: #151618; color: white; border-color: #55565a }
+[data-theme=night] .space :is(input,textarea)::placeholder { color: #999ba1 }
+[data-theme=night] .space :is(label,a,button:not(.primary),.upload) { color: #f5f3e9 }
+[data-theme=night] .space p { color: #bdbfc4 }
+[data-theme=night] .space [role=alert] { color: #ff9681 }
+[data-theme=night] .space article:hover { background: #303134 }
+[data-theme=night] .space nav [aria-pressed=true],
+[data-theme=night] .space button.theme-switch:hover { background: #ffdf52; color: #191917 }
+@media (max-width: 480px) {
+  .folio .mast-inner { gap: 6px }
+  .folio .mast .pill svg { display: none }
+  .space .studio header { flex-wrap: wrap }
+  .space .studio header strong { font-size: 16px }
+  .space .studio header button.theme-switch { width: 34px; height: 34px; min-height: 34px }
+}

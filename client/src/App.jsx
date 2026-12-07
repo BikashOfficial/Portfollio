@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import CustomCursor from './components/CustomCursor';
-import AccessCodeGate from './components/AccessCodeGate';
+
 import HomePage from './pages/HomePage';
 import './index.css';
 
+const AccessCodeGate = lazy(() => import('./components/AccessCodeGate'));
 
 const App = () => {
   const [activeSection, setActiveSection] = useState('home');
@@ -23,30 +23,13 @@ const App = () => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) setActiveSection(entry.target.id);
       });
-    }, { threshold: 0.35 });
+    }, { rootMargin: '-15% 0px -70% 0px' });
 
     [heroRef, aboutRef, projectsRef, skillsRef, contactRef].forEach(r => {
       if (r.current) observer.observe(r.current);
     });
     return () => observer.disconnect();
   }, []);
-
-  // Reveal on scroll
-  useEffect(() => {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) e.target.classList.add('visible');
-      });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
-  const scrollToSection = (sectionRef) => {
-    sectionRef.current?.scrollIntoView({ behavior: 'smooth' });
-    setMobileMenuOpen(false);
-  };
 
   return (
     <Router>
@@ -65,7 +48,7 @@ const App = () => {
           error:   { iconTheme: { primary: '#ff4444', secondary: '#fff' } }
         }}
       />
-      <CustomCursor />
+
       <Routes>
         <Route
           path="/"
@@ -74,7 +57,7 @@ const App = () => {
               activeSection={activeSection}
               mobileMenuOpen={mobileMenuOpen}
               setMobileMenuOpen={setMobileMenuOpen}
-              scrollToSection={scrollToSection}
+
               heroRef={heroRef}
               aboutRef={aboutRef}
               projectsRef={projectsRef}
@@ -83,7 +66,7 @@ const App = () => {
             />
           }
         />
-        <Route path="/myspace" element={<AccessCodeGate />} />
+        <Route path="/myspace" element={<Suspense fallback={null}><AccessCodeGate /></Suspense>} />
       </Routes>
     </Router>
   );

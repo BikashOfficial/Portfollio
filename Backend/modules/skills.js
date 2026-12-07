@@ -10,8 +10,8 @@ const skillSchema = new mongoose.Schema(
     },
     icon: {
       type: String,
-      default: '🔧',
-      maxlength: [2, 'Icon should be a single character']
+      default: '',
+      maxlength: [512, 'Icon URL must be 512 characters or less']
     }
   }
 );

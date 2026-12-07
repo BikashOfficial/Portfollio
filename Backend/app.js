@@ -1,6 +1,6 @@
-import dotenv from 'dotenv'
+import 'dotenv/config';
 import fs from 'fs';
-dotenv.config();
+
 import express from 'express';
 import connectDB from './config/db.js';
 import cors from 'cors';
@@ -41,8 +41,8 @@ app.get('/', (req, res) => {
     endpoints: {
       auth: 'POST /api/auth/verify (verify access code)',
       contact: 'POST /api/contact',
-      projects: 'GET /api/projects, POST /api/projects/update (requires x-admin-key)',
-      skills: 'GET /api/skills, POST /api/skills/update (requires x-admin-key)',
+      projects: 'GET /api/projects, POST /api/projects/update (requires a session)',
+      skills: 'GET /api/skills, POST /api/skills/update (requires a session)',
       health: 'GET /api/health'
     }
   });

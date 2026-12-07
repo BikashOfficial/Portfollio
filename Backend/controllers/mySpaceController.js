@@ -1,22 +1,7 @@
-import Project from '../modules/projects.js';
+
 import SkillGroup from '../modules/skills.js';
 import { uploadToCloudinary, deleteFromCloudinary } from '../config/cloudinary.js';
 import fs from 'fs/promises';
-
-// Middleware to verify admin key
-export const verifyAdminKey = (req, res, next) => {
-  const adminKey = req.headers['x-admin-key'];
-  const validKey = process.env.ADMIN_KEY || 'your-secret-admin-key';
-  
-  if (!adminKey || adminKey !== validKey) {
-    return res.status(401).json({
-      success: false,
-      message: 'Unauthorized: Invalid or missing admin key'
-    });
-  }
-  
-  next();
-};
 
 // Handle image upload to Cloudinary
 export const uploadImage = async (req, res) => {
@@ -67,75 +52,6 @@ export const uploadImage = async (req, res) => {
   }
 };
 
-// Handle projects update
-export const updateProjects = async (req, res) => {
-  try {
-    const { projects } = req.body;
-
-    if (!projects || !Array.isArray(projects)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Projects must be an array'
-      });
-    }
-
-    // Clear existing projects and insert new ones
-    await Project.deleteMany({});
-    
-    const savedProjects = await Project.insertMany(projects);
-
-    console.log(`${savedProjects.length} projects saved successfully`);
-
-    res.status(200).json({
-      success: true,
-      message: 'Projects updated successfully',
-      data: {
-        count: savedProjects.length,
-        timestamp: new Date().toISOString()
-      }
-    });
-
-  } catch (error) {
-    console.error('Error updating projects:', error);
-    
-    // Handle validation errors
-    if (error.name === 'ValidationError') {
-      const messages = Object.values(error.errors).map(err => err.message);
-      return res.status(400).json({
-        success: false,
-        message: 'Validation failed',
-        errors: messages
-      });
-    }
-
-    res.status(500).json({
-      success: false,
-      message: error.message || 'Error updating projects'
-    });
-  }
-};
-
-// Get all projects
-export const getProjects = async (req, res) => {
-  try {
-    const projects = await Project.find().sort({ createdAt: -1 });
-
-    res.status(200).json({
-      success: true,
-      data: projects,
-      count: projects.length
-    });
-
-  } catch (error) {
-    console.error('Error fetching projects:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Error fetching projects'
-    });
-  }
-};
-
-// Handle skills update
 export const updateSkills = async (req, res) => {
   try {
     const { skills } = req.body;

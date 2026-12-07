@@ -1,6 +1,10 @@
 import mongoose from "mongoose";
 
-const projectSchema = new mongoose.Schema(
+export function isWebUrl(value) {
+  return /^https?:\/\//i.test(value) && URL.canParse(value);
+}
+
+export const projectSchema = new mongoose.Schema(
   {
     title: {
       type: String,
@@ -26,7 +30,7 @@ const projectSchema = new mongoose.Schema(
       trim: true,
       validate: {
         validator: function(v) {
-          return !v || /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/.test(v);
+          return !v || v === '#' || isWebUrl(v);
         },
         message: 'Invalid demo URL'
       }
@@ -36,7 +40,7 @@ const projectSchema = new mongoose.Schema(
       trim: true,
       validate: {
         validator: function(v) {
-          return !v || /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/.test(v);
+          return !v || v === '#' || isWebUrl(v);
         },
         message: 'Invalid GitHub URL'
       }
@@ -46,7 +50,7 @@ const projectSchema = new mongoose.Schema(
       required: [true, 'Please provide an image'],
       validate: {
         validator: function(v) {
-          return /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/.test(v);
+          return isWebUrl(v);
         },
         message: 'Invalid image URL'
       }
@@ -56,7 +60,7 @@ const projectSchema = new mongoose.Schema(
       default: '#c8ff00',
       validate: {
         validator: function(v) {
-          return /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(v);
+          return /^#([a-f0-9]{3}|[a-f0-9]{6})$/i.test(v);
         },
         message: 'Invalid color format'
       }
@@ -64,7 +68,7 @@ const projectSchema = new mongoose.Schema(
     emoji: {
       type: String,
       default: '📦',
-      maxlength: [2, 'Emoji should be a single character']
+      maxlength: [32, 'Emoji should be a single character']
     }
   },
   { timestamps: true }
