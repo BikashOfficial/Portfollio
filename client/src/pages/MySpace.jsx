@@ -177,7 +177,7 @@ export default function MySpace({ logout }) {
     const props = {
       value: draft[key] || '', required: !optional,
       onChange: event => setDraft({ ...draft, [key]: event.target.value }),
-      maxLength: ({ name: 80, title: 100, desc: 500, emoji: 32 })[key] || 2000
+      maxLength: ({ name: 80, title: 100, desc: 500, emoji: 32, location: 100, education: 100, specialization: 100 })[key] || 2000
     };
     return <label className={type === 'area' ? 'wide' : ''}>{label}
       {type === 'area' ? <textarea {...props} rows={key === 'about' ? 6 : 3} /> : <input {...props} type={type} />}
@@ -251,6 +251,13 @@ export default function MySpace({ logout }) {
               {field('roles', 'Roles, separated by commas')}
               {field('intro', 'Introduction', 'area')}
               {field('about', 'About me', 'area')}
+              <div className="wide">
+                <h2>About highlights</h2>
+                <p>Leave a field blank to hide it from your public About section.</p>
+              </div>
+              {field('location', 'Location', 'text', true)}
+              {field('education', 'Education', 'text', true)}
+              {field('specialization', 'Specialization', 'text', true)}
               {field('email', 'Email', 'email')}
               {field('phone', 'Phone', 'tel')}
               {field('github', 'GitHub URL', 'url')}

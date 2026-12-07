@@ -1,0 +1,55 @@
+.resume-viewer {
+  min-height: 100dvh;
+  background: #191a1e;
+  color: #f8f6ee;
+}
+.resume-viewer header,
+.resume-viewer nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px clamp(12px, 4vw, 48px);
+  background: #24252a;
+  border-bottom: 1px solid #ffffff20;
+}
+.resume-viewer header { flex-wrap: wrap }
+.resume-viewer h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  font-size: 17px;
+  font-weight: 700;
+}
+.resume-viewer :is(a,button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  gap: 7px;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-weight: 700;
+}
+.resume-viewer :is(a,button):hover { background: #ffffff16 }
+.resume-viewer a.resume-download { background: #ffdf52; color: #191917 }
+.resume-viewer button:disabled { opacity: .35 }
+.resume-viewer nav { justify-content: center; gap: 3px; font-variant-numeric: tabular-nums }
+.resume-document { overflow: auto; padding: clamp(12px, 3vw, 36px) }
+.resume-document canvas {
+  display: block;
+  width: min(var(--page-width), calc(100% * var(--page-zoom)));
+  max-width: none;
+  height: auto;
+  margin-inline: auto;
+  background: white;
+  box-shadow: 0 12px 40px #0006;
+}
+.resume-notice {
+  max-width: 540px;
+  margin: 30px auto;
+  padding: 24px;
+  border-radius: 16px;
+  background: #24252a;
+}
+.resume-notice a { color: #ffdf52; margin-top: 8px }

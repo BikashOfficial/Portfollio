@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage';
 import './index.css';
 
 const AccessCodeGate = lazy(() => import('./components/AccessCodeGate'));
+const ResumePage = lazy(() => import('./pages/ResumePage'));
 
 const App = () => {
   const [activeSection, setActiveSection] = useState('home');
@@ -67,6 +68,7 @@ const App = () => {
           }
         />
         <Route path="/myspace" element={<Suspense fallback={null}><AccessCodeGate /></Suspense>} />
+        <Route path="/resume" element={<Suspense fallback={<p>Loading resume…</p>}><ResumePage /></Suspense>} />
       </Routes>
     </Router>
   );

@@ -4,10 +4,14 @@ import Project, { projectSchema, isWebUrl } from '../modules/projects.js';
 
 const link = { type: String, required: true, validate: isWebUrl };
 const field = { type: String, required: true, trim: true, maxlength: 2000 };
+const highlight = { type: String, trim: true, maxlength: 100 };
 const profileSchema = new mongoose.Schema({
   name: { ...field, maxlength: 80 },
   intro: field,
   about: field,
+  location: highlight,
+  education: highlight,
+  specialization: highlight,
   roles: { ...field, match: /[^,\s]/ },
   photo: { ...link, validate: value => value === '/h.jpg' || isWebUrl(value) },
   email: { ...field, match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
