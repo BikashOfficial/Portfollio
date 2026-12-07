@@ -14,7 +14,9 @@ const profileSchema = new mongoose.Schema({
   phone: field,
   github: link,
   linkedin: link,
-  resume: link
+  resume: { type: String, trim: true, validate: value => !value || isWebUrl(value) },
+  resumePdf: { type: String, trim: true, validate: value => !value || isWebUrl(value) },
+  resumeSource: { type: String, enum: ['link', 'pdf'], default: 'link' }
 }, { _id: false });
 
 const Portfolio = mongoose.model('Portfolio', new mongoose.Schema({

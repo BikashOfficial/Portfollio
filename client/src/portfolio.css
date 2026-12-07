@@ -155,11 +155,10 @@
   .folio .mast nav { display: none; position: absolute; inset: 100% 0 auto; background: var(--paper); padding: 16px 5% 28px; box-shadow: 0 16px 20px #0001 }
   .folio .mast nav.open { display: flex; flex-direction: column; align-items: start; gap: 2px }
   .folio .opening, .folio .split, .folio .works, .folio .tool-row { grid-template-columns: minmax(0,1fr); gap: 40px }
-  .folio .opening { padding: 50px 0 65px; gap: 0; min-height: auto }
-  .folio .intro { display: contents }
+  .folio .opening { padding: 50px 0 65px; gap: 66px; min-height: auto }
   .folio h1 { font-size: clamp(70px,18vw,105px); margin-block: 22px }
   .folio .intro p { margin-block: 16px 24px }
-  .folio .portrait { grid-row: 3; width: 81%; max-width: 360px; margin-block: 24px 48px }
+  .folio .portrait { width: 81%; max-width: 360px }
   .folio .ticker { padding-block: 16px }
   .folio .ticker span { font-size: 16px }
   .folio .ticker span::after { margin: 0 16px }

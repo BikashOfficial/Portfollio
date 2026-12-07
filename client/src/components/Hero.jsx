@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail, Smile, Sparkle } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Download, Github, Linkedin, Mail, Smile, Sparkle } from 'lucide-react';
 import { usePortfolio } from '../data/portfolio';
 import SkillIcon from './SkillIcon';
 import ProfileSkeleton from './ProfileSkeleton';
@@ -29,6 +29,8 @@ export default function Hero({ heroRef }) {
     return () => observer.disconnect();
   }, [heroRef]);
   const stack = skills.flatMap(group => group.skills);
+  const pdf = profile.resumePdf;
+  const resume = profile.resumeSource === 'pdf' ? pdf || profile.resume : profile.resume || pdf;
   return <section id="home" ref={heroRef}>
     <div className="wrap opening">
       <div className="intro">
@@ -38,7 +40,8 @@ export default function Hero({ heroRef }) {
         <p>{profile.intro}</p>
         <div className="links">
           <a className="pill red" href="#projects">View projects <ArrowDownRight /></a>
-          <a className="pill outline" href={profile.resume} target="_blank" rel="noreferrer">Resume <ArrowUpRight /></a>
+          {resume && <a className="pill outline" href={resume} target="_blank" rel="noreferrer">Resume <ArrowUpRight /></a>}
+          {pdf && <a className="pill outline" href={pdf.replace('/image/upload/', '/image/upload/fl_attachment:resume/')}><Download /> Download PDF</a>}
         </div>
       </div>
       <div className="portrait">

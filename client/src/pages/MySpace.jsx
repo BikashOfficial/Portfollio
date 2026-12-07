@@ -150,14 +150,24 @@ export default function MySpace({ logout }) {
     const file = event.target.files[0];
     if (!file) return;
     event.target.value = '';
-    if (file.size > 5242880) return setError('Choose an image under 5 MB.');
+    const isResume = key === 'resumePdf';
+    if (file.size > (isResume ? 4194304 : 5242880)) {
+      return setError(isResume ? 'Choose a PDF up to 4 MB.' : 'Choose an image up to 5 MB.');
+    }
     setBusy(true);
     setError('');
     try {
-      const result = await uploadProjectImage(file, key === 'photo' ? 'profile' : 'projects');
-      setDraft({ ...draft, [key]: result.data.url });
-    } catch {
-      setError('Upload failed. Check Cloudinary or paste an image URL.');
+      if (isResume) {
+        const body = new FormData();
+        body.append('resume', file);
+        const { data: uploaded } = await api.post('/upload-resume', body, { timeout: 90000 });
+        setDraft(current => ({ ...current, resumePdf: uploaded.url }));
+      } else {
+        const result = await uploadProjectImage(file, key === 'photo' ? 'profile' : 'projects');
+        setDraft(current => ({ ...current, [key]: result.data.url }));
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'Upload failed. Check Cloudinary and try again.');
     } finally {
       setBusy(false);
     }
@@ -245,7 +255,23 @@ export default function MySpace({ logout }) {
               {field('phone', 'Phone', 'tel')}
               {field('github', 'GitHub URL', 'url')}
               {field('linkedin', 'LinkedIn URL', 'url')}
-              {field('resume', 'Resume URL', 'url')}
+              {field('resume', 'Resume link (optional)', 'url', true)}
+              <div className="wide resume-settings">
+                <label className="upload"><Upload />{draft.resumePdf ? 'Replace resume PDF' : 'Upload resume PDF'}
+                  <input type="file" accept="application/pdf,.pdf" onChange={event => upload(event, 'resumePdf')} />
+                </label>
+                <p>PDF up to 4 MB. Save changes to publish it.</p>
+                {draft.resumePdf && <div className="resume-actions">
+                  <a href={draft.resumePdf} target="_blank" rel="noreferrer">Preview PDF <ArrowUpRight /></a>
+                  <button type="button" onClick={() => setDraft({ ...draft, resumePdf: '' })}>Remove PDF</button>
+                </div>}
+                {draft.resume && draft.resumePdf && <label>Resume button opens
+                  <select value={draft.resumeSource || 'link'} onChange={event => setDraft({ ...draft, resumeSource: event.target.value })}>
+                    <option value="link">Resume link</option>
+                    <option value="pdf">Uploaded PDF</option>
+                  </select>
+                </label>}
+              </div>
             </> : <>
               {imageField('img')}
               {field('title', 'Project name')}

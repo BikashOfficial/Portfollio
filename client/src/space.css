@@ -99,6 +99,17 @@
 .space .danger:hover { color: #ff998f; background: #462623 }
 .space fieldset { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; padding: clamp(16px, 3vw, 30px); margin-bottom: 18px }
 .space .wide { grid-column: 1 / -1 }
+.space .resume-settings { display: grid; justify-items: start; gap: 12px }
+.space .resume-actions { display: flex; flex-wrap: wrap; gap: 8px }
+.space .resume-settings select {
+  display: block;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+}
 .space .actions { justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 20px }
 .space .media { align-items: flex-end; flex-wrap: wrap }
 .space .media label:first-of-type { flex: 1 1 180px }
