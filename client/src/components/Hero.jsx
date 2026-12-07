@@ -42,7 +42,7 @@ export default function Hero({ heroRef }) {
       </div>
       <div className="portrait">
         <div className="print">
-          <img src={profile.photo} alt={profile.name} fetchPriority="high" />
+          <img src={profile.photo} fetchPriority="high" />
           <div className="caption"><span>Hey, I’m {first}!</span>
             <div className="social">
               <a aria-label="GitHub" href={profile.github}><Github /></a>
