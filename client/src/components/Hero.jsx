@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail, Smile, Sparkle } from 'lucide-react';
 import { usePortfolio } from '../data/portfolio';
 import SkillIcon from './SkillIcon';
+import ProfileSkeleton from './ProfileSkeleton';
 
 function RotatingRole() {
   const { profile } = usePortfolio();
@@ -42,7 +43,10 @@ export default function Hero({ heroRef }) {
       </div>
       <div className="portrait">
         <div className="print">
-          <img src={profile.photo} fetchPriority="high" />
+          {profile.photo ?
+            <img src={profile.photo} alt={profile.name} fetchPriority="high" /> : <ProfileSkeleton />
+          }
+
           <div className="caption"><span>Hey, I’m {first}!</span>
             <div className="social">
               <a aria-label="GitHub" href={profile.github}><Github /></a>

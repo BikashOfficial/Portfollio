@@ -12,7 +12,7 @@ export const defaults = {
   "intro": "Building responsive, scalable web applications with the MERN stack. Passionate about clean code, great UX, and solving real problems through software.",
   "about": "I'm a recent Computer Science Engineering graduate from Einstein Academy of Technology and Management, Odisha. My journey in web development began with a curiosity for building digital solutions that actually make a difference.\n\nI specialise in the MERN stack and have hands-on experience building full-stack applications featuring real-time communication, payment integration, AI-powered features, and responsive interfaces. I care deeply about writing clean, efficient code.",
   "roles": "Full Stack Developer, MERN Stack Dev, UI Enthusiast, Problem Solver",
-  "photo": "/h.jpg",
+  "photo": "",
   "email": "bm244368@gmail.com",
   "phone": "+91 9937290695",
   "github": "https://github.com/BikashOfficial",
