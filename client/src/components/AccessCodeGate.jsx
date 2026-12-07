@@ -7,7 +7,7 @@ import api from '../services/api';
 import MySpace from '../pages/MySpace';
 import '../space.css';
 
-const renderUrl = 'https://portfollio-s456.onrender.com';
+const renderUrl = 'https://portfollio-s456.onrender.com/api/health';
 
 export default function AccessCodeGate() {
   const [until, setUntil] = useState(0);
