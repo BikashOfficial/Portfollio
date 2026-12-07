@@ -50,7 +50,7 @@
 .folio .intro { min-width: 0; animation: arrive .6s ease-out }
 .folio .available, .folio .kicker { font: 600 12px/1.4 'Courier New', monospace; letter-spacing: .12em; text-transform: uppercase }
 .folio .available i { width: 10px; height: 10px; border-radius: 50%; background: #34a564; box-shadow: 0 0 0 5px #34a56420; margin-left: 5px }
-.folio h1 { font-size: clamp(80px, 9.5vw, 140px); line-height: .87; letter-spacing: -.09em; margin: 26px 0 24px -.055em; font-weight: 900 }
+.folio h1 { font-size: clamp(76px, 9vw, 132px); line-height: .87; letter-spacing: -.09em; margin: 26px 0 24px -.055em; font-weight: 900 }
 .folio :is(h1,h2) span { color: var(--red) }
 .folio .intro h2 { font-size: clamp(23px, 2.4vw, 36px); font-weight: 700; letter-spacing: -.05em }
 .folio .intro p, .folio .bio { color: #53534d; line-height: 1.65; font-size: clamp(16px, 1.27vw, 19px) }
@@ -156,7 +156,7 @@
   .folio .mast nav.open { display: flex; flex-direction: column; align-items: start; gap: 2px }
   .folio .opening, .folio .split, .folio .works, .folio .tool-row { grid-template-columns: minmax(0,1fr); gap: 40px }
   .folio .opening { padding: 50px 0 65px; gap: 66px; min-height: auto }
-  .folio h1 { font-size: clamp(70px,18vw,105px); margin-block: 22px }
+  .folio h1 { font-size: clamp(66px,17vw,99px); margin-block: 22px }
   .folio .intro p { margin-block: 16px 24px }
   .folio .portrait { width: 81%; max-width: 360px }
   .folio .ticker { padding-block: 16px }
