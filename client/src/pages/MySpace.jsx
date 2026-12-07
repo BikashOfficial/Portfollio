@@ -6,6 +6,7 @@ import { cachePortfolio, loadPortfolio } from '../data/portfolio';
 import { uploadProjectImage } from '../services/projectService';
 import api from '../services/api';
 import SkillIcon, { skillImage } from '../components/SkillIcon';
+import SectionJsonEditor from '../components/MySpaceAdmin/SectionJsonEditor';
 
 function SkillRow({ skill, index }) {
   const [name, setName] = useState(skill.name);
@@ -38,6 +39,7 @@ export default function MySpace({ logout }) {
   const [editing, setEditing] = useState(null);
   const [draft, setDraft] = useState({});
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(null);
   const [error, setError] = useState('');
   const [addingSection, setAddingSection] = useState(false);
   const [drag, setDrag] = useState(null);
@@ -155,6 +157,7 @@ export default function MySpace({ logout }) {
     if (file.size > (isResume ? 4194304 : 5242880)) {
       return setError(isResume ? 'Choose a PDF up to 4 MB.' : 'Choose an image up to 5 MB.');
     }
+    setUploading(key);
     setBusy(true);
     setError('');
     try {
@@ -170,6 +173,7 @@ export default function MySpace({ logout }) {
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Upload failed. Check Cloudinary and try again.');
     } finally {
+      setUploading(null);
       setBusy(false);
     }
   }
@@ -189,7 +193,9 @@ export default function MySpace({ logout }) {
     return <div className="media wide">
       {draft[key] && <img src={draft[key]} alt="Preview" />}
       {field(key, 'Image URL', draft[key] === '/h.jpg' ? 'text' : 'url')}
-      <label className="upload"><Upload /> Upload
+      <label className="upload"><Upload /><span role="status">
+        {uploading === key ? 'Uploading…' : key === 'img' ? 'Upload project image' : 'Upload profile image'}
+      </span>
         <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={event => upload(event, key)} />
       </label>
     </div>;
@@ -219,6 +225,9 @@ export default function MySpace({ logout }) {
           {tab === 'Skills' && !addingSection && <button className="primary" disabled={busy} onClick={() => { setError(''); setAddingSection(true); }}><Plus />Add section</button>}
         </div>
         {error && <p role="alert">{error}</p>}
+        {((tab === 'Projects' && editing === null) || tab === 'Skills') && <SectionJsonEditor
+          key={tab} section={tab.toLowerCase()} entries={data[tab.toLowerCase()]}
+          revision={data.revision} busy={busy} onSave={save} />}
         {tab === 'Projects' && editing === null && <div className="collection">
           {!data.projects.length && <p>Add your first project to the portfolio.</p>}
           {data.projects.length > 1 && <p className="sort-hint">Drag a handle to reorder. With a keyboard, focus a handle and use the arrow keys.</p>}
@@ -265,7 +274,9 @@ export default function MySpace({ logout }) {
               {field('linkedin', 'LinkedIn URL', 'url')}
               {field('resume', 'Resume link (optional)', 'url', true)}
               <div className="wide resume-settings">
-                <label className="upload"><Upload />{draft.resumePdf ? 'Replace resume PDF' : 'Upload resume PDF'}
+                <label className="upload"><Upload /><span role="status">
+                  {uploading === 'resumePdf' ? 'Uploading…' : draft.resumePdf ? 'Replace resume PDF' : 'Upload resume PDF'}
+                </span>
                   <input type="file" accept="application/pdf,.pdf" onChange={event => upload(event, 'resumePdf')} />
                 </label>
                 <p>PDF up to 4 MB. Save changes to publish it.</p>

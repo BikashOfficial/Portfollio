@@ -62,7 +62,7 @@ html[data-theme=night] { color-scheme: dark; background: #141517 }
 [data-theme=night] .space { --line: #404044; background: #151618; color: #faf8ef }
 [data-theme=night] .space .gate { background: radial-gradient(#ffffff12 1px, transparent 1px) 0 0 / 24px 24px }
 [data-theme=night] .space :is(.unlock,fieldset,.collection) { background: #222326; border-color: #48494d }
-[data-theme=night] .space :is(input,textarea,.skill input[type=url]) { background: #151618; color: white; border-color: #55565a }
+[data-theme=night] .space :is(input, textarea:not(.json-editor-input), .skill input[type=url]) { background: #151618; color: white; border-color: #55565a }
 [data-theme=night] .space :is(input,textarea)::placeholder { color: #999ba1 }
 [data-theme=night] .space :is(label,a,button:not(.primary),.upload) { color: #f5f3e9 }
 [data-theme=night] .space p { color: #bdbfc4 }

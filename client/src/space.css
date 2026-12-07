@@ -99,6 +99,77 @@
 .space .danger:hover { color: #ff998f; background: #462623 }
 .space fieldset { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; padding: clamp(16px, 3vw, 30px); margin-bottom: 18px }
 .space .wide { grid-column: 1 / -1 }
+.space .section-json { margin-bottom: 22px; border: 1px solid var(--line); border-radius: 16px }
+.space .section-json summary { cursor: pointer; padding: 14px 16px; font-weight: 700 }
+.space .section-json summary svg { display: inline-block; vertical-align: middle; margin-right: 6px }
+.space .section-json small { margin-left: 8px; font-weight: 400 }
+.space .json-content { display: grid; justify-items: start; gap: 12px; padding: 0 16px 16px }
+.space .json-input, .space .json-preview { width: 100%; min-width: 0 }
+.space .section-json {
+  --json-paper: #fcfaf4;
+  --json-ink: #252522;
+  --json-key: #8337a4;
+  --json-string: #23694b;
+  --json-number: #995019;
+  --json-literal: #225db0;
+  --json-punctuation: #666055;
+}
+[data-theme=night] .space .section-json {
+  --json-paper: #191b20;
+  --json-ink: #f8f6ee;
+  --json-key: #e4afff;
+  --json-string: #9de6b6;
+  --json-number: #ffc38f;
+  --json-literal: #a9ccff;
+  --json-punctuation: #c3c9d6;
+}
+.space .json-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+.space .json-copy { border: 1px solid var(--line) }
+.space .json-image-upload { align-items: end }
+.space .json-image-upload select { display: block; max-width: 100%; margin-top: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 9px }
+.space .upload:has(input:disabled) { opacity: .65; cursor: default }
+.space .json-code-frame { position: relative; margin-top: 7px }
+.space .json-code-frame :is(textarea, pre) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: 16px/1.55 Consolas, monospace;
+  tab-size: 2;
+  white-space: pre;
+}
+.space .json-code-frame pre {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--json-ink);
+  background: var(--json-paper);
+}
+.space .section-json .json-code-frame .json-editor-input {
+  position: relative;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--json-ink);
+  min-height: 130px;
+  overflow: auto;
+  resize: vertical;
+}
+.space .json-code-frame textarea::selection { background: #739ee75c; color: transparent }
+.space .section-json .json-key { color: var(--json-key) }
+.space .section-json .json-string { color: var(--json-string) }
+.space .section-json .json-number { color: var(--json-number) }
+.space .section-json .json-literal { color: var(--json-literal) }
+.space .section-json .json-punctuation { color: var(--json-punctuation) }
+@media (forced-colors: active) {
+  .space .json-code-frame pre { visibility: hidden }
+  .space .section-json .json-code-frame .json-editor-input { color: CanvasText; background: Canvas }
+}
+.space .json-preview { border-top: 1px solid var(--line); padding-top: 12px }
+.space .json-preview ol { list-style: decimal; padding: 8px 0 8px 25px }
+.space .json-preview pre { max-height: 250px; overflow: auto; padding: 12px; border: 1px solid var(--line); font-size: 13px; background: var(--json-paper); color: var(--json-ink) }
+.space .json-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; width: 100% }
 .space .resume-settings { display: grid; justify-items: start; gap: 12px }
 .space .resume-actions { display: flex; flex-wrap: wrap; gap: 8px }
 .space .resume-settings select {
