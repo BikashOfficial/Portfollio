@@ -66,6 +66,7 @@ html[data-theme=night] { color-scheme: dark; background: #141517 }
 [data-theme=night] .space :is(input,textarea)::placeholder { color: #999ba1 }
 [data-theme=night] .space :is(label,a,button:not(.primary),.upload) { color: #f5f3e9 }
 [data-theme=night] .space p { color: #bdbfc4 }
+[data-theme=night] .space .message-list time { color: #bdbfc4 }
 [data-theme=night] .space [role=alert] { color: #ff9681 }
 [data-theme=night] .space article:hover { background: #303134 }
 [data-theme=night] .space nav [aria-pressed=true],

@@ -36,11 +36,8 @@ const skillGroupSchema = new mongoose.Schema(
     },
     skills: {
       type: [skillSchema],
-      required: [true, 'Please add at least one skill'],
-      validate: {
-        validator: (v) => Array.isArray(v) && v.length > 0,
-        message: 'At least one skill is required'
-      }
+      default: undefined,
+      required: [true, 'An array of skills is required']
     }
   },
   { timestamps: true }

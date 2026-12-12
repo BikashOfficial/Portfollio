@@ -1,47 +1,26 @@
 import ThemeToggle from '../components/ThemeToggle';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, GripVertical, Layers, LogOut, Pencil, Plus, Trash2, Upload, UserRound, Folders } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, GripVertical, Inbox, Layers, LayoutDashboard, LogOut, Pencil, Plus, Trash2, Upload, UserRound, Folders } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { cachePortfolio, loadPortfolio } from '../data/portfolio';
 import { uploadProjectImage } from '../services/projectService';
 import api from '../services/api';
-import SkillIcon, { skillImage } from '../components/SkillIcon';
 import SectionJsonEditor from '../components/MySpaceAdmin/SectionJsonEditor';
-
-function SkillRow({ skill, index }) {
-  const [name, setName] = useState(skill.name);
-  const [icon, setIcon] = useState(skillImage(skill.icon));
-  return <div className="skill">
-    <SkillIcon name={name} icon={icon} />
-    <div>
-      <input name="skill" aria-label="Skill name" value={name} onChange={e => setName(e.target.value)}
-        placeholder="Add skill" maxLength={50} />
-      <input name={'icon' + index} type="url" pattern="[Hh][Tt][Tt][Pp][Ss]?://.+" maxLength={512}
-        aria-label={'Icon image URL for ' + (name || 'new skill')} value={icon} onChange={e => setIcon(e.target.value)}
-        placeholder="Icon image URL (optional)" />
-    </div>
-  </div>;
-}
+import SkillFolders from '../components/MySpaceAdmin/SkillFolders';
+import VisitDashboard from '../components/MySpaceAdmin/VisitDashboard';
+import MessageInbox from '../components/MySpaceAdmin/MessageInbox';
+import ResumeChatSource from '../components/MySpaceAdmin/ResumeChatSource';
 
 const blank = { title: '', desc: '', tech: [], img: '', demo: '', github: '', accent: '#c8ff00', emoji: '' };
-const blankSkill = { name: '', icon: '' };
-
-function readSkills(form) {
-  const fields = new FormData(form);
-  return fields.getAll('skill').map((name, index) => ({
-    name: name.trim(), icon: fields.get('icon' + index).trim()
-  })).filter(skill => skill.name);
-}
 
 export default function MySpace({ logout }) {
   const [data, setData] = useState(null);
-  const [tab, setTab] = useState('Projects');
+  const [tab, setTab] = useState(() => window.matchMedia('(max-width: 580px)').matches ? 'Dashboard' : 'Projects');
   const [editing, setEditing] = useState(null);
   const [draft, setDraft] = useState({});
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(null);
   const [error, setError] = useState('');
-  const [addingSection, setAddingSection] = useState(false);
   const [drag, setDrag] = useState(null);
   const pointer = useRef(null);
 
@@ -52,7 +31,6 @@ export default function MySpace({ logout }) {
   function changeTab(name) {
     setTab(name);
     setEditing(null);
-    setAddingSection(false);
     setDraft(name === 'Profile' ? data.profile : {});
     setError('');
   }
@@ -123,20 +101,6 @@ export default function MySpace({ logout }) {
   function cancelDrag() {
     pointer.current = null;
     setDrag(null);
-  }
-
-  async function addSection(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const { label, color } = Object.fromEntries(new FormData(form));
-    const name = label.trim();
-    if (!name) return setError('Enter a section name.');
-    if (data.skills.some(group => group.label.toLowerCase() === name.toLowerCase())) {
-      return setError('A section with that name already exists.');
-    }
-    const skills = readSkills(form);
-    if (!skills.length) return setError('Add at least one skill to the new section.');
-    if (await save({ skills: [...data.skills, { label: name, color, skills }] })) setAddingSection(false);
   }
 
   function submit(event) {
@@ -215,18 +179,34 @@ export default function MySpace({ logout }) {
     <div className="layout">
       <aside>
         <div className="identity"><img src={data.profile.photo} alt="" /><b>{data.profile.name}</b></div>
-        <nav>{[['Projects', Folders], ['Profile', UserRound], ['Skills', Layers]].map(([name, Icon]) =>
-          <button key={name} disabled={busy} aria-pressed={tab === name} onClick={() => changeTab(name)}><Icon />{name}</button>)}</nav>
+        <nav>{[['Dashboard', LayoutDashboard], ['Projects', Folders], ['Profile', UserRound], ['Skills', Layers], ['Messages', Inbox]].map(([name, Icon]) =>
+          <button key={name} className={name === 'Projects' || name === 'Skills' ? 'desktop-editor-tab' : undefined}
+            disabled={busy} aria-pressed={tab === name} onClick={() => changeTab(name)}><Icon />{name}</button>)}</nav>
       </aside>
       <section>
+        {(tab === 'Skills' || tab === 'Projects') && <button type="button" className="mobile-profile-back"
+          disabled={busy} onClick={() => changeTab('Profile')}>
+          <ArrowLeft aria-hidden="true" /> Back to Profile
+        </button>}
         <div className="heading">
           <h1>{editing === null ? tab : creating ? 'New project' : 'Edit project'}</h1>
           {tab === 'Projects' && editing === null && <button className="primary" disabled={busy} onClick={() => edit(data.projects.length)}><Plus />Add project</button>}
-          {tab === 'Skills' && !addingSection && <button className="primary" disabled={busy} onClick={() => { setError(''); setAddingSection(true); }}><Plus />Add section</button>}
         </div>
         {error && <p role="alert">{error}</p>}
-        {((tab === 'Projects' && editing === null) || tab === 'Skills') && <SectionJsonEditor
-          key={tab} section={tab.toLowerCase()} entries={data[tab.toLowerCase()]}
+        {profile && <div className="profile-editor-shortcuts" role="group" aria-label="Portfolio editing shortcuts">
+          <button type="button" disabled={busy} onClick={() => changeTab('Skills')}>
+            <Layers aria-hidden="true" /> Edit skills
+          </button>
+          <button type="button" disabled={busy} onClick={() => changeTab('Projects')}>
+            <Folders aria-hidden="true" /> Edit projects
+          </button>
+        </div>}
+        {tab === 'Dashboard' && <VisitDashboard />}
+        {tab === 'Messages' && <MessageInbox />}
+        {tab === 'Skills' && <SkillFolders groups={data.skills} revision={data.revision}
+          busy={busy} onSave={save} onError={setError} />}
+        {tab === 'Projects' && editing === null && <SectionJsonEditor
+          section="projects" entries={data.projects}
           revision={data.revision} busy={busy} onSave={save} />}
         {tab === 'Projects' && editing === null && <div className="collection">
           {!data.projects.length && <p>Add your first project to the portfolio.</p>}
@@ -307,35 +287,7 @@ export default function MySpace({ logout }) {
             </div>
           </fieldset>
         </form>}
-        {tab === 'Skills' && addingSection && <form onSubmit={addSection}>
-          <fieldset disabled={busy}>
-            <h2 className="wide">New skill section</h2>
-            <label>Section name<input name="label" maxLength={50} required autoFocus /></label>
-            <label>Accent color<input name="color" type="color" defaultValue="#fa502d" /></label>
-            <div className="wide"><SkillRow skill={blankSkill} index={0} /></div>
-            <div className="actions wide">
-              <button type="button" onClick={() => { setAddingSection(false); setError(''); }}>Cancel</button>
-              <button className="primary">Create section</button>
-            </div>
-          </fieldset>
-        </form>}
-        {tab === 'Skills' && data.skills.map((group, index) =>
-          <form key={group._id || group.label} onSubmit={event => {
-            event.preventDefault();
-            const skills = readSkills(event.currentTarget);
-            if (!skills.length) return setError('Keep at least one skill per group.');
-            save({ skills: data.skills.map((item, i) => i === index ? { ...item, skills } : item) });
-          }}>
-            <fieldset disabled={busy}>
-              <div className="wide">
-                <h2>{group.label}</h2>
-                <p>Paste a direct image URL or leave it blank for the automatic icon.</p>
-              </div>
-              {[...group.skills, blankSkill].map((skill, i) =>
-                <SkillRow key={i + skill.name} skill={skill} index={i} />)}
-              <div className="actions wide"><p>Clear a name to remove it.</p><button className="primary">Save {group.label}</button></div>
-            </fieldset>
-          </form>)}
+        {profile && <ResumeChatSource />}
       </section>
     </div>
   </div>;

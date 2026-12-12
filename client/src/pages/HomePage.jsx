@@ -8,6 +8,7 @@ import Projects from '../components/Projects';
 import Skills from '../components/Skills';
 import Contact from '../components/Contact';
 import Footer from '../components/Footer';
+import ResumeChat from '../components/ResumeChat';
 
 const PortfolioBody = memo(function PortfolioBody({ heroRef, aboutRef, projectsRef, skillsRef, contactRef }) {
   return <>
@@ -29,14 +30,14 @@ const HomePage = ({ activeSection, mobileMenuOpen, setMobileMenuOpen, ...section
     loadPortfolio().then(data => {
       if (active) {
         setContent(data);
-        document.title = data.profile.name;
+        document.title = data.profile.name + ' | Full-Stack Developer';
       }
     }).catch(() => {});
     function syncPublishedPortfolio(event) {
       if (event.key !== portfolioCacheKey || !event.newValue) return;
       const saved = getCachedPortfolio();
       setContent(saved);
-      document.title = saved.profile.name;
+      document.title = saved.profile.name + ' | Full-Stack Developer';
     }
     window.addEventListener('storage', syncPublishedPortfolio);
     return () => {
@@ -49,6 +50,7 @@ const HomePage = ({ activeSection, mobileMenuOpen, setMobileMenuOpen, ...section
     <div className="folio">
     <Navbar activeSection={activeSection} mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
     <PortfolioBody {...sectionRefs} />
+    <ResumeChat />
     </div>
   </PortfolioContext.Provider>
 );

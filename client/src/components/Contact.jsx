@@ -38,9 +38,9 @@ export default function Contact({ contactRef }) {
         </div>
       </div>
       <form onSubmit={send}>
-        <label>Name<input name="name" required autoComplete="name" placeholder="Your name" /></label>
-        <label>Email<input name="email" type="email" required autoComplete="email" placeholder="you@example.com" /></label>
-        <label>Message<textarea name="message" rows={4} required placeholder="What are you working on?" /></label>
+        <label>Name<input name="name" required maxLength={120} autoComplete="name" placeholder="Your name" /></label>
+        <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email" placeholder="you@example.com" /></label>
+        <label>Message<textarea name="message" rows={4} required maxLength={5000} placeholder="What are you working on?" /></label>
         <button className="pill ink" disabled={sending}>{sending ? 'Sending…' : 'Send message'}<ArrowUpRight /></button>
         <p role="status">{status}</p>
       </form>

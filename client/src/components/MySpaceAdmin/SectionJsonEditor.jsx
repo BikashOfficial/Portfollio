@@ -47,7 +47,7 @@ function readSection(text, section) {
     } else {
       check(isText(entry.label, 50), 'enter a group label up to 50 characters.');
       check(isOptionalColor(entry.color), 'color must be a hex color.');
-      check(Array.isArray(entry.skills) && entry.skills.length > 0, 'add at least one skill.');
+      check(Array.isArray(entry.skills), 'skills must be an array.');
       entry.skills.forEach((skill, skillIndex) => {
         check(isObject(skill) && isText(skill.name, 50), 'skill ' + (skillIndex + 1) + ' needs a name up to 50 characters.');
         check(skill.icon === undefined || (typeof skill.icon === 'string' && skill.icon.length <= 512),

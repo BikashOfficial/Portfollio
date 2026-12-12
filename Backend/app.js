@@ -7,6 +7,7 @@ import cors from 'cors';
 import contactRoutes from './routes/contact.js';
 import mySpaceRoutes from './routes/mySpace.js';
 import authRoutes from './routes/auth.js';
+import resumeChat from './routes/resumeChat.js';
 
 const app = express();
 
@@ -23,6 +24,7 @@ connectDB();
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/resume-chat', resumeChat);
 app.use('/api', mySpaceRoutes);
 
 // Health check endpoint

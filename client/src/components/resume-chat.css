@@ -1,0 +1,58 @@
+.folio .resume-chat {
+  position: fixed;
+  z-index: 30;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+.folio .resume-chat button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px }
+.folio .resume-chat button:disabled { opacity: .55; cursor: default }
+.folio .resume-chat .resume-chat-launcher {
+  padding: 10px 16px;
+  border: 1px solid #191917;
+  border-radius: 24px;
+  box-shadow: 2px 3px #191917;
+  background: var(--lemon);
+  color: #191917;
+  font-weight: 800;
+}
+.folio .resume-chat-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  display: flex;
+  flex-direction: column;
+  width: min(370px, calc(100vw - 32px));
+  max-height: min(550px, calc(100dvh - 96px));
+  border: 1px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 3px 4px var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+.folio .resume-chat-heading, .folio .resume-chat form { display: flex; align-items: center; gap: 8px; padding: 10px 12px }
+.folio .resume-chat-heading { justify-content: space-between; border-bottom: 1px solid currentColor }
+.folio .resume-chat-heading h2 { font-size: 23px }
+.folio .resume-chat-heading button, .folio .resume-chat form button { width: 44px; flex: none; border-radius: 10px }
+.folio .resume-chat-heading button:hover { background: var(--ink); color: var(--paper) }
+.folio .resume-chat-log { min-height: 72px; overflow: auto; overscroll-behavior: contain; padding: 12px; font-size: 14px }
+.folio .resume-chat-turn { display: grid; gap: 8px; margin-bottom: 16px }
+.folio .resume-chat-question { justify-self: end; background: var(--ink); color: var(--paper); border-radius: 12px; padding: 7px 10px }
+.folio .resume-chat-source-label { font-weight: 800; font-size: 12px; margin-bottom: 4px }
+.folio .resume-chat blockquote { margin: 0; padding-left: 9px; border-left: 3px solid var(--red); display: grid; gap: 6px }
+.folio .resume-chat blockquote ul { display: grid; gap: 5px; list-style: disc; padding-left: 18px }
+.folio .resume-chat-sources { margin-top: 8px; font-size: 13px }
+.folio .resume-chat-sources summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px }
+.folio .resume-chat-sources p { margin-top: 6px }
+.folio .resume-chat form { border-top: 1px solid currentColor }
+.folio .resume-chat form input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+}
+.folio .resume-chat form button { background: var(--lemon); color: #191917 }

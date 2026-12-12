@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 
 import react from '@vitejs/plugin-react'
@@ -38,9 +38,41 @@ function skillIcons() {
   }
 }
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), skillIcons(),
-    tailwindcss(),
-  ],
-})
+function sharePreview(siteUrl) {
+  let homepage;
+  if (siteUrl) {
+    const url = URL.parse(siteUrl);
+    if (!url || !['https:', 'http:'].includes(url.protocol) || url.username || url.password) {
+      throw new Error('Set VITE_SITE_URL to the public portfolio URL, including https://.');
+    }
+    homepage = url.origin + '/';
+  }
+
+  const image = homepage ? new URL('portfolio-preview.jpg', homepage).href : '/portfolio-preview.jpg';
+  return {
+    name: 'portfolio-share-preview',
+    transformIndexHtml: {
+      order: 'pre',
+      handler() {
+        const tags = [
+          { tag: 'meta', attrs: { property: 'og:image', content: image }, injectTo: 'head-prepend' },
+          { tag: 'meta', attrs: { name: 'twitter:image', content: image } }
+        ];
+        if (homepage) {
+          tags.push(
+            { tag: 'link', attrs: { rel: 'canonical', href: homepage } },
+            { tag: 'meta', attrs: { property: 'og:url', content: homepage } }
+          );
+        }
+        return tags;
+      }
+    }
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const { VITE_SITE_URL } = loadEnv(mode, process.cwd(), 'VITE_SITE_URL');
+  const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  const siteUrl = VITE_SITE_URL?.trim() || (productionDomain ? 'https://' + productionDomain : undefined);
+  return { plugins: [react(), skillIcons(), tailwindcss(), sharePreview(siteUrl)] };
+});
